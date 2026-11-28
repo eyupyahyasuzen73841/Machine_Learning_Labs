@@ -1,0 +1,41 @@
+project:
+  name: "ML_Lab7"
+  student_name: "Eyup Yahya Suzen"
+  student_id: 73841
+  seed: 42
+
+data:
+  dataset: "FashionMNIST"
+  root: "./data"
+  batch_size: 128
+  num_workers: 0
+
+training:
+  device: "cpu"
+  baseline_epochs: 10
+  student_epochs: 10
+  learning_rate: 0.001
+  optimizer: "Adam"
+
+model:
+  num_classes: 10
+
+pruning:
+  sparsity_levels: [0.0, 0.25, 0.50, 0.75, 0.90, 0.95]
+  structured_levels: [0.10, 0.25, 0.50]
+  fine_tune_epochs: 3
+  fine_tune_learning_rate: 0.0001
+
+distillation:
+  temperature: 4.0
+  alpha: 0.5
+
+benchmark:
+  batch_size: 1
+  warmup_iterations: 50
+  measurement_iterations: 300
+  num_threads: 1
+
+paths:
+  checkpoints: "./checkpoints"
+  results: "./results"

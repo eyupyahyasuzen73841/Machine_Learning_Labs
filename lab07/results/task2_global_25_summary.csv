@@ -1,0 +1,2 @@
+method,target_sparsity,actual_sparsity,parameters,accuracy_before_finetuning,accuracy_after_finetuning,loss_before_finetuning,loss_after_finetuning,accuracy_recovery,fine_tuning_epochs,fine_tuning_time_seconds,dense_size_bytes,dense_size_mib,mean_latency_ms,median_latency_ms,p95_latency_ms
+global,0.25,0.25,997434,0.9243,0.9274,0.2587870215177536,0.3048610578775406,0.0030999999999999917,3,85.55409287498333,3994149,3.809117317199707,0.3433559858240187,0.36641652695834637,0.3842443344183266

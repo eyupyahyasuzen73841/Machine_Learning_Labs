@@ -1,0 +1,12 @@
+Platform: macOS-26.6.2-arm64-arm-64bit
+Architecture: arm64
+Python: 3.11.8
+PyTorch: 2.15.0
+Benchmark threads: 1
+Benchmark rounds: 3
+MACs: Conv2d and Linear operations only.
+FLOPs: Approx. 2 operations per MAC.
+Nonzero MACs: Theoretical sparse compute.
+Energy: Normalized latency proxy under an equal-power assumption.
+Actual energy consumption was not measured.
+Training time and epochs describe each training or fine-tuning stage, not full end-to-end training cost.

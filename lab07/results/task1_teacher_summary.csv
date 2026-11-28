@@ -1,0 +1,2 @@
+model,parameters,epochs,final_train_accuracy,final_test_accuracy,final_test_loss,model_size_bytes,model_size_mib,training_time_seconds,mean_latency_ms,median_latency_ms,p95_latency_ms
+TeacherCNN,997434,10,0.9691166666666666,0.924,0.25865311601161955,3994261,3.8092241287231445,285.45280654216185,0.42853401275351644,0.36702107172459364,0.6845418596640229

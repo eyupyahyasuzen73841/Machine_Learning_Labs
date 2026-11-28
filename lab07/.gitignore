@@ -1,0 +1,34 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Downloaded datasets
+data/
+
+# Generated sparse checkpoints
+checkpoints/sparse/
+
+# macOS system files
+.DS_Store
+
+# IDE settings
+.vscode/
+.idea/
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# Temporary files and logs
+*.log
+*.tmp
+*.swp
+
+# Environment variables
+.env
