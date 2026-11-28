@@ -1,0 +1,13 @@
+{
+    "test_samples": 10000,
+    "compared_output_values": 100000,
+    "tolerance": 0.0001,
+    "max_absolute_error": 4.863739013671875e-05,
+    "mean_absolute_error": 4.355097762309015e-06,
+    "mse": 3.4857214631040054e-11,
+    "outputs_outside_tolerance": 0,
+    "pytorch_accuracy": 0.924,
+    "onnx_accuracy": 0.924,
+    "prediction_agreement": 1.0,
+    "validation_passed": true
+}

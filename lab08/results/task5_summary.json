@@ -1,0 +1,10 @@
+{
+    "models_compared": 7,
+    "backend": "qnnpack",
+    "highest_accuracy_model": "baseline",
+    "highest_accuracy": 0.924,
+    "fastest_model": "distilled",
+    "fastest_latency_ms": 0.12164609506726265,
+    "smallest_model": "distilled_quant",
+    "smallest_size_mib": 0.10204792022705078
+}

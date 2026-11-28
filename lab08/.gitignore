@@ -1,0 +1,41 @@
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# macOS system files
+.DS_Store
+._*
+
+# IDE settings
+.vscode/
+.idea/
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.*
+
+# Temporary files
+*.tmp
+*.log
+*.swp
+
+# Fashion-MNIST dataset
+/data/
+
+# Python testing and build files
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+*.egg-info/

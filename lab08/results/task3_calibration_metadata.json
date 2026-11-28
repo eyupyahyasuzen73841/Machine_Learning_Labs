@@ -1,0 +1,15 @@
+{
+    "backend": "qnnpack",
+    "seed": 42,
+    "calibration_samples": 500,
+    "calibration_source": "Fashion-MNIST training split",
+    "quantized_conv_layers": [
+        "features.0",
+        "features.3",
+        "features.6"
+    ],
+    "quantized_linear_layers": [
+        "classifier.1",
+        "classifier.3"
+    ]
+}
