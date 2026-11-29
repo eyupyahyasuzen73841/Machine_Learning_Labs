@@ -1,0 +1,26 @@
+{
+    "seed": 42,
+    "cpu_threads": 1,
+    "warmup_iterations": 10,
+    "repetitions_per_round": 100,
+    "independent_rounds": 5,
+    "batch_sizes": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+    ],
+    "total_measurements": 4000,
+    "best_batch_size": 8,
+    "best_throughput_samples_per_second": 3470.66742347115,
+    "maximum_throughput_speedup": 1.365792044708971,
+    "plateau_gain_threshold_percent": 5,
+    "first_diminishing_gain_batch": 16,
+    "smallest_batch_within_95_percent_of_peak": 8,
+    "precision": "FP32",
+    "device": "CPU"
+}

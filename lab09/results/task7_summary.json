@@ -1,0 +1,54 @@
+{
+    "seed": 42,
+    "device": "CPU",
+    "precision": "FP32",
+    "batch_size": 1,
+    "cpu_threads": 1,
+    "interop_threads": 1,
+    "warmup_iterations": 10,
+    "repetitions_per_round": 100,
+    "independent_rounds": 5,
+    "total_measurements": 1000,
+    "sample_index": 892,
+    "pytorch_version": "2.15.0",
+    "onnxruntime_version": "1.32.0",
+    "onnx_execution_provider": [
+        "CPUExecutionProvider"
+    ],
+    "onnx_graph_optimization": "ORT_ENABLE_ALL",
+    "pytorch_p50_ms": 0.30022950000000004,
+    "onnx_p50_ms": 0.290979,
+    "onnx_speedup_vs_pytorch": 1.0317909539863703,
+    "paired_mean_difference_ms": 0.007862200000000008,
+    "paired_difference_std_ms": 0.00742331311309176,
+    "paired_standard_error_ms": 0.0033198065478277517,
+    "paired_95_percent_ci_ms": [
+        -0.0013550606399199555,
+        0.017079460639919972
+    ],
+    "difference_exceeds_one_paired_std": true,
+    "onnx_faster_rounds": 5,
+    "pytorch_faster_rounds": 0,
+    "conclusion": "The runtime difference is inconclusive relative to run-to-run variation. The approximate 95% paired confidence interval includes zero.",
+    "numerical_validation": {
+        "validation_samples": 1,
+        "tolerance": 0.0001,
+        "max_absolute_error": 2.384185791015625e-06,
+        "mean_absolute_error": 1.3470649946611957e-06,
+        "pytorch_prediction": 9,
+        "onnx_prediction": 9,
+        "numerical_validation_passed": true,
+        "prediction_agreement": true
+    },
+    "limitations": [
+        "Only five paired benchmark rounds.",
+        "Confidence interval assumes approximately normal independent paired differences.",
+        "Rounds share the same process and may be affected by temporal dependence.",
+        "Individual repetitions are not treated as independent statistical trials.",
+        "One fixed normalized Fashion-MNIST sample is used.",
+        "Numerical validation is limited to the benchmark sample.",
+        "Model loading and preprocessing are excluded.",
+        "Runtime API overhead is included.",
+        "Results are hardware and software specific."
+    ]
+}

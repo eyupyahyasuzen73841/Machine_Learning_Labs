@@ -1,0 +1,23 @@
+{
+    "measurements": 500,
+    "mean_ms": 0.295567178,
+    "std_ms": 0.015086405686424676,
+    "min_ms": 0.278709,
+    "max_ms": 0.394458,
+    "p50_ms": 0.292354,
+    "p95_ms": 0.325417,
+    "p99_ms": 0.3354446699999999,
+    "throughput_samples_per_second": 3383.3256005171183,
+    "seed": 42,
+    "cpu_threads": 1,
+    "warmup_iterations": 10,
+    "repetitions_per_round": 100,
+    "independent_rounds": 5,
+    "batch_size": 1,
+    "precision": "FP32",
+    "device": "CPU",
+    "median_cold_start_ms": 0.708917,
+    "median_model_loading_ms": 5.322333,
+    "median_cold_start_ratio": 2.284680695410606,
+    "round_p50_std_ms": 0.011104954915487046
+}

@@ -1,0 +1,36 @@
+{
+    "processor": "Apple M2",
+    "cpu_threads": 1,
+    "precision": "FP32",
+    "seed": 42,
+    "warmup_iterations": 10,
+    "repetitions_per_round": 100,
+    "independent_rounds": 5,
+    "total_measurements": 3000,
+    "matrix_sizes": [
+        128,
+        256,
+        512,
+        1024,
+        2048
+    ],
+    "vector_elements": 16777216,
+    "published_soc_bandwidth_gbs": 100.0,
+    "published_hardware_source": "https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/",
+    "official_cpu_fp32_peak_available": false,
+    "third_party_neon_estimate_gflops": 112.0,
+    "third_party_reference_source": "https://github.com/ToExperienceMore/apple-m2-gemm-benchmarks",
+    "empirical_compute_reference_gflops": 1162.0582510822512,
+    "empirical_bandwidth_reference_gbs": 64.12823698512871,
+    "empirical_ridge_point_flops_per_byte": 18.120851370851373,
+    "vector_working_set_mib": 192.0,
+    "limitations": [
+        "Published SoC bandwidth is shared.",
+        "Single-core NEON estimate is not an official CPU peak.",
+        "PyTorch matrix kernels may use other CPU-side acceleration.",
+        "Actual matrix memory traffic may exceed minimum algorithmic bytes.",
+        "Effective bandwidth is not a hardware-counter measurement.",
+        "Empirical reference is derived from tested workloads.",
+        "Roofline classifications indicate potential bottlenecks."
+    ]
+}

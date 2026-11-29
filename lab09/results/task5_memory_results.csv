@@ -1,0 +1,2 @@
+measurements,mean_seconds,median_seconds,std_seconds,p95_seconds,p99_seconds,workload,vector_elements,flop_count,algorithmic_bytes,arithmetic_intensity,achieved_gflops,achieved_bandwidth_gbs,published_bandwidth_gbs,published_bandwidth_percent,round_bandwidth_std
+500,0.003133173186,0.0031394375,0.00010801832892372643,0.0032811562500000002,0.00335395017,vector_add,16777216,16777216,201326592,0.08333333333333333,5.344019748760726,64.12823698512871,100.0,64.12823698512871,1.323427765291034

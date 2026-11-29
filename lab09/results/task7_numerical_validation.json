@@ -1,0 +1,10 @@
+{
+    "validation_samples": 1,
+    "tolerance": 0.0001,
+    "max_absolute_error": 2.384185791015625e-06,
+    "mean_absolute_error": 1.3470649946611957e-06,
+    "pytorch_prediction": 9,
+    "onnx_prediction": 9,
+    "numerical_validation_passed": true,
+    "prediction_agreement": true
+}

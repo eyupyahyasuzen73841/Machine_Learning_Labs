@@ -1,0 +1,7 @@
+workload,arithmetic_intensity,achieved_gflops,empirical_compute_reference_gflops,memory_ceiling_gflops,empirical_roofline_gflops,empirical_roofline_percent,classification,classification_basis
+matmul_128,21.333333333333332,713.924085106383,1162.0582510822512,1368.0690556827458,1162.0582510822512,61.43617021276595,Potentially compute-bound,Empirical roofline; not hardware-counter proof
+matmul_256,42.666666666666664,1037.7766368725452,1162.0582510822512,2736.1381113654916,1162.0582510822512,89.30504438190084,Potentially compute-bound,Empirical roofline; not hardware-counter proof
+matmul_512,85.33333333333333,1162.0582510822512,1162.0582510822512,5472.276222730983,1162.0582510822512,100.0,Potentially compute-bound,Empirical roofline; not hardware-counter proof
+matmul_1024,170.66666666666666,986.460535651001,1162.0582510822512,10944.552445461966,1162.0582510822512,84.8890780416806,Potentially compute-bound,Empirical roofline; not hardware-counter proof
+matmul_2048,341.3333333333333,971.6845781510704,1162.0582510822512,21889.104890923933,1162.0582510822512,83.61754475269363,Potentially compute-bound,Empirical roofline; not hardware-counter proof
+vector_add,0.08333333333333333,5.344019748760726,1162.0582510822512,5.344019748760726,5.344019748760726,100.0,Potentially memory-bound,Empirical roofline; not hardware-counter proof
