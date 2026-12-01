@@ -1,0 +1,17 @@
+{
+    "architecture": "MobileNetV3-Small",
+    "pretrained_weights": "IMAGENET1K_V1",
+    "device": "mps",
+    "seed": 42,
+    "epochs": 10,
+    "batch_size": 32,
+    "optimizer": "Adam",
+    "backbone_learning_rate": 0.0001,
+    "classifier_learning_rate": 0.001,
+    "loss_function": "CrossEntropyLoss",
+    "best_epoch": 10,
+    "best_validation_accuracy": 0.8582677165354331,
+    "total_training_time_seconds": 606.3365526660345,
+    "model_size_mb": 6.297331,
+    "test_evaluation": "pending"
+}

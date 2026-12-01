@@ -1,0 +1,49 @@
+{
+    "image_size": 224,
+    "batch_size": 32,
+    "seed": 42,
+    "mean": [
+        0.485,
+        0.456,
+        0.406
+    ],
+    "std": [
+        0.229,
+        0.224,
+        0.225
+    ],
+    "classes": [
+        "asure",
+        "baklava",
+        "biber_dolmasi",
+        "borek",
+        "cig_kofte",
+        "enginar",
+        "et_sote",
+        "gozleme",
+        "hamsi",
+        "hunkar_begendi",
+        "icli_kofte",
+        "ispanak",
+        "izmir_kofte",
+        "karniyarik",
+        "kebap",
+        "kisir",
+        "kuru_fasulye",
+        "lahmacun",
+        "lokum",
+        "manti",
+        "mucver",
+        "pirinc_pilavi",
+        "simit",
+        "taze_fasulye",
+        "yaprak_sarma"
+    ],
+    "training_samples": 9078,
+    "validation_samples": 1143,
+    "test_samples": 1144,
+    "evaluation_resize": 256,
+    "evaluation_center_crop": 224,
+    "augmentation": "training only",
+    "num_workers": 0
+}

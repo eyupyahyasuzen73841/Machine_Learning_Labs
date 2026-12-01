@@ -1,0 +1,27 @@
+{
+    "dataset": "TurkishFoods-25",
+    "original_total": 11461,
+    "clean_total": 11365,
+    "removed_total": 96,
+    "number_of_classes": 25,
+    "splits": {
+        "train": {
+            "original_images": 9168,
+            "removed_images": 90,
+            "clean_images": 9078
+        },
+        "eval": {
+            "original_images": 1146,
+            "removed_images": 3,
+            "clean_images": 1143
+        },
+        "test": {
+            "original_images": 1147,
+            "removed_images": 3,
+            "clean_images": 1144
+        }
+    },
+    "duplicate_policy": "test > eval > train",
+    "conflicting_labels": "all copies removed",
+    "exact_duplicate_check": "passed"
+}

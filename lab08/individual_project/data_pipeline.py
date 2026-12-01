@@ -1,358 +1,186 @@
-
-import json
-import hashlib
 from pathlib import Path
+import json
+import torch
+from torch.utils.data import Dataset, DataLoader
+from torchvision import transforms
+from datasets import load_from_disk
 
-import joblib
-import numpy as np
-import pandas as pd
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data" / "turkishfoods25_clean"
+RESULTS_DIR = BASE_DIR / "results"
 
-from sklearn.model_selection import train_test_split
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
-from sklearn.impute import SimpleImputer
-from sklearn.pipeline import Pipeline
-
-
+IMAGE_SIZE = 224
+BATCH_SIZE = 32
 SEED = 42
 
-ROOT = Path(__file__).resolve().parent
-RAW_DATA = ROOT / "data/raw/fuel_consumption.csv"
-PROCESSED = ROOT / "data/processed"
-RESULTS = ROOT / "results"
-
-PROCESSED.mkdir(parents=True, exist_ok=True)
-RESULTS.mkdir(parents=True, exist_ok=True)
-
-TARGET = "Combined (L/100 km)"
-
-NUMERIC_FEATURES = [
-    "Model year",
-    "Engine size (L)",
-    "Cylinders",
-    "Engine size per cylinder"
-]
-
-CATEGORICAL_FEATURES = [
-    "Make",
-    "Model",
-    "Vehicle class",
-    "Transmission",
-    "Fuel type"
-]
-
-EXCLUDED_FEATURES = [
-    "City (L/100 km)",
-    "Highway (L/100 km)",
-    "Combined (mpg)",
-    "CO2 emissions (g/km)",
-    "CO2 rating",
-    "Smog rating"
-]
+MEAN = [0.485, 0.456, 0.406]
+STD = [0.229, 0.224, 0.225]
 
 
-def file_hash(path):
+def get_transforms():
 
-    return hashlib.sha256(
-        path.read_bytes()
-    ).hexdigest()
-
-
-def main():
-
-    print("Starting individual project data pipeline...")
-
-    df = pd.read_csv(
-        RAW_DATA,
-        encoding="latin1"
-    )
-
-    df.columns = df.columns.str.strip()
-
-    original_shape = df.shape
-
-    missing_before = {
-        column: int(value)
-        for column, value in df.isna().sum().items()
-    }
-
-    duplicate_count = int(
-        df.duplicated().sum()
-    )
-
-    print(f"Original dataset shape: {original_shape}")
-    print(f"Duplicate rows: {duplicate_count}")
-
-    required_columns = [
-        feature for feature in NUMERIC_FEATURES
-        if feature != "Engine size per cylinder"
-    ] + CATEGORICAL_FEATURES + [TARGET]
-
-    missing_columns = [
-        column for column in required_columns
-        if column not in df.columns
-    ]
-
-    if missing_columns:
-        raise ValueError(
-            f"Missing required columns: {missing_columns}"
-        )
-
-    df = df.drop_duplicates().copy()
-
-    df = df.dropna(
-        subset=[TARGET]
-    )
-
-    # Validate numerical values.
-    for column in [
-        "Model year",
-        "Engine size (L)",
-        "Cylinders",
-        TARGET
-    ]:
-        df[column] = pd.to_numeric(
-            df[column],
-            errors="coerce"
-        )
-
-    df = df.dropna(subset=[TARGET])
-
-    if (df[TARGET] <= 0).any():
-        raise ValueError(
-            "Invalid fuel consumption target."
-        )
-
-    # Feature engineering.
-    valid_cylinders = df["Cylinders"].replace(
-        0,
-        np.nan
-    )
-
-    df["Engine size per cylinder"] = (
-        df["Engine size (L)"] /
-        valid_cylinders
-    )
-
-    # Use only explicitly selected features.
-    features = (
-        NUMERIC_FEATURES +
-        CATEGORICAL_FEATURES
-    )
-
-    X = df[features].copy()
-    y = df[TARGET].astype("float32")
-
-    # Remove identical feature-target records
-    # before splitting.
-    selected = X.copy()
-    selected[TARGET] = y
-
-    before_deduplication = len(selected)
-
-    selected = selected.drop_duplicates()
-
-    removed_selected_duplicates = (
-        before_deduplication - len(selected)
-    )
-
-    X = selected[features]
-    y = selected[TARGET]
-
-    # Reproducible train, validation and test splits.
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X,
-        y,
-        test_size=0.30,
-        random_state=SEED
-    )
-
-    X_val, X_test, y_val, y_test = train_test_split(
-        X_temp,
-        y_temp,
-        test_size=0.50,
-        random_state=SEED
-    )
-
-    numeric_pipeline = Pipeline([
-        (
-            "imputer",
-            SimpleImputer(strategy="median")
+    train_transform = transforms.Compose([
+        transforms.RandomResizedCrop(
+            IMAGE_SIZE,
+            scale=(0.75, 1.0)
         ),
-        (
-            "scaler",
-            StandardScaler()
-        )
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.RandomRotation(10),
+        transforms.ColorJitter(
+            brightness=0.15,
+            contrast=0.15,
+            saturation=0.15
+        ),
+        transforms.ToTensor(),
+        transforms.Normalize(MEAN, STD)
     ])
 
-    categorical_pipeline = Pipeline([
-        (
-            "imputer",
-            SimpleImputer(
-                strategy="most_frequent"
-            )
-        ),
-        (
-            "encoder",
-            OneHotEncoder(
-                handle_unknown="ignore",
-                sparse_output=False,
-                dtype=np.float32
-            )
-        )
+    eval_transform = transforms.Compose([
+        transforms.Resize(256),
+        transforms.CenterCrop(IMAGE_SIZE),
+        transforms.ToTensor(),
+        transforms.Normalize(MEAN, STD)
     ])
 
-    preprocessor = ColumnTransformer([
-        (
-            "numeric",
-            numeric_pipeline,
-            NUMERIC_FEATURES
-        ),
-        (
-            "categorical",
-            categorical_pipeline,
-            CATEGORICAL_FEATURES
-        )
-    ])
+    return train_transform, eval_transform
 
-    # Fit exclusively on the training split.
-    X_train_processed = preprocessor.fit_transform(
-        X_train
-    ).astype(np.float32)
 
-    X_val_processed = preprocessor.transform(
-        X_val
-    ).astype(np.float32)
+class TurkishFoodDataset(Dataset):
 
-    X_test_processed = preprocessor.transform(
-        X_test
-    ).astype(np.float32)
+    def __init__(self, dataset, transform):
 
-    splits = {
-        "train": (X_train_processed, y_train),
-        "validation": (X_val_processed, y_val),
-        "test": (X_test_processed, y_test)
-    }
+        self.dataset = dataset
+        self.transform = transform
 
-    split_sizes = {}
+    def __len__(self):
 
-    for name, (inputs, targets) in splits.items():
+        return len(self.dataset)
 
-        targets = targets.to_numpy(
-            dtype=np.float32
-        )
+    def __getitem__(self, index):
 
-        assert np.isfinite(inputs).all()
-        assert np.isfinite(targets).all()
-        assert len(inputs) == len(targets)
+        sample = self.dataset[index]
 
-        np.savez_compressed(
-            PROCESSED / f"{name}.npz",
-            X=inputs,
-            y=targets
-        )
+        image = sample["image"].convert("RGB")
+        label = int(sample["label"])
 
-        split_sizes[name] = len(targets)
+        image = self.transform(image)
 
-        print(
-            f"{name}: "
-            f"X={inputs.shape}, "
-            f"y={targets.shape}"
-        )
+        return image, label
 
-    # Save original split indices.
-    split_indices = pd.concat([
-        pd.DataFrame({
-            "row_index": X_train.index,
-            "split": "train"
-        }),
-        pd.DataFrame({
-            "row_index": X_val.index,
-            "split": "validation"
-        }),
-        pd.DataFrame({
-            "row_index": X_test.index,
-            "split": "test"
-        })
-    ], ignore_index=True)
 
-    assert split_indices["row_index"].is_unique
+def get_dataloaders(batch_size=BATCH_SIZE):
 
-    split_indices.to_csv(
-        PROCESSED / "split_indices.csv",
-        index=False
+    dataset = load_from_disk(str(DATA_DIR))
+
+    class_names = dataset["train"].features["label"].names
+
+    train_transform, eval_transform = get_transforms()
+
+    train_dataset = TurkishFoodDataset(
+        dataset["train"],
+        train_transform
     )
 
-    joblib.dump(
-        preprocessor,
-        PROCESSED / "preprocessor.joblib"
+    validation_dataset = TurkishFoodDataset(
+        dataset["eval"],
+        eval_transform
     )
 
-    feature_names = (
-        preprocessor.get_feature_names_out()
-        .tolist()
+    test_dataset = TurkishFoodDataset(
+        dataset["test"],
+        eval_transform
     )
 
-    with open(
-        PROCESSED / "feature_names.json",
-        "w"
-    ) as file:
+    generator = torch.Generator()
+    generator.manual_seed(SEED)
 
-        json.dump(
-            feature_names,
-            file,
-            indent=4
-        )
-
-    validation_report = {
-        "project": "AI-Based Vehicle Fuel Consumption Prediction",
-        "seed": SEED,
-        "source_file": RAW_DATA.name,
-        "source_sha256": file_hash(RAW_DATA),
-        "original_rows": int(original_shape[0]),
-        "original_columns": int(original_shape[1]),
-        "missing_values_before": missing_before,
-        "original_duplicate_rows": duplicate_count,
-        "selected_duplicate_rows_removed": (
-            removed_selected_duplicates
-        ),
-        "final_rows": len(selected),
-        "target": TARGET,
-        "target_unit": "L/100 km",
-        "numeric_features": NUMERIC_FEATURES,
-        "categorical_features": CATEGORICAL_FEATURES,
-        "excluded_features": EXCLUDED_FEATURES,
-        "processed_feature_count": (
-            X_train_processed.shape[1]
-        ),
-        "split_sizes": split_sizes,
-        "preprocessor_fitted_on": "training split only",
-        "split_overlap": False,
-        "all_processed_values_finite": True
-    }
-
-    with open(
-        RESULTS / "data_validation.json",
-        "w"
-    ) as file:
-
-        json.dump(
-            validation_report,
-            file,
-            indent=4
-        )
-
-    print("\nData validation report:")
-
-    print(
-        json.dumps(
-            validation_report,
-            indent=4
-        )
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=0,
+        generator=generator
     )
 
-    print("\nData pipeline completed successfully.")
+    validation_loader = DataLoader(
+        validation_dataset,
+        batch_size=batch_size,
+        shuffle=False,
+        num_workers=0
+    )
+
+    test_loader = DataLoader(
+        test_dataset,
+        batch_size=batch_size,
+        shuffle=False,
+        num_workers=0
+    )
+
+    return (
+        train_loader,
+        validation_loader,
+        test_loader,
+        class_names
+    )
 
 
 if __name__ == "__main__":
-    main()
+
+    torch.manual_seed(SEED)
+
+    train_loader, val_loader, test_loader, classes = (
+        get_dataloaders()
+    )
+
+    images, labels = next(iter(train_loader))
+
+    assert images.shape == (32, 3, 224, 224)
+    assert torch.isfinite(images).all()
+    assert labels.min().item() >= 0
+    assert labels.max().item() < len(classes)
+
+    print("========== DATA PIPELINE ==========")
+
+    print(f"Training samples: {len(train_loader.dataset)}")
+    print(f"Validation samples: {len(val_loader.dataset)}")
+    print(f"Test samples: {len(test_loader.dataset)}")
+
+    print(f"Number of classes: {len(classes)}")
+    print(f"Image shape: {images.shape}")
+    print(f"Label shape: {labels.shape}")
+    print(f"Image dtype: {images.dtype}")
+    print(f"Batch size: {BATCH_SIZE}")
+
+    print(f"Training batches: {len(train_loader)}")
+    print(f"Validation batches: {len(val_loader)}")
+    print(f"Test batches: {len(test_loader)}")
+
+    print(f"MPS available: {torch.backends.mps.is_available()}")
+
+    config = {
+        "image_size": IMAGE_SIZE,
+        "batch_size": BATCH_SIZE,
+        "seed": SEED,
+        "mean": MEAN,
+        "std": STD,
+        "classes": classes,
+        "training_samples": len(train_loader.dataset),
+        "validation_samples": len(val_loader.dataset),
+        "test_samples": len(test_loader.dataset),
+        "evaluation_resize": 256,
+        "evaluation_center_crop": IMAGE_SIZE,
+        "augmentation": "training only",
+        "num_workers": 0
+    }
+
+    RESULTS_DIR.mkdir(exist_ok=True)
+
+    with open(
+        RESULTS_DIR / "preprocessing_config.json",
+        "w",
+        encoding="utf-8"
+    ) as file:
+        json.dump(config, file, indent=4)
+
+    print("\nData pipeline test passed.")
+    print("Preprocessing configuration saved.")

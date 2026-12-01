@@ -19,7 +19,7 @@ The experiments examine manual quantization, dynamic post-training quantization,
 
 The pretrained CNN models developed during Lab 7 are reused. The main objective is to understand the relationship between predictive accuracy, numerical precision, model storage requirements, and inference latency.
 
-Additionally, an individual project milestone is implemented through a reproducible data preprocessing pipeline, a trained baseline regression model, and recorded evaluation metrics.
+Additionally, an individual project milestone is implemented through a reproducible image preprocessing pipeline, a trained MobileNetV3-Small food classification model, and recorded evaluation metrics.
 
 ## 2. Experimental Environment
 
@@ -515,215 +515,407 @@ The deployment recommendations are based on local experimental results and quali
 
 ### 9.1 Project Title
 
-AI-Based Vehicle Fuel Consumption Prediction
+AI-Based Traditional Turkish Food Recognition
+
+**Application Name:** Anatolia AI
 
 ### 9.2 Problem and Motivation
 
-The objective of the individual project is to develop a machine learning model that predicts combined vehicle fuel consumption using technical vehicle characteristics.
+The objective of this individual project is to
+develop an AI application capable of recognizing
+traditional Turkish dishes from images.
 
-The system estimates fuel consumption in litres per 100 kilometres.
+The project aims to introduce Turkish cuisine
+and cultural heritage through machine learning.
 
-Potential applications include vehicle comparison, fuel cost estimation, and preliminary assessment of vehicle efficiency.
+The planned application will allow users to
+upload food photographs and receive predictions,
+ingredients, recipes and cultural information.
+
+This individual project is separate from the
+Fashion-MNIST experiments performed in Tasks 1–5.
 
 ### 9.3 Dataset
 
-The project uses the Canadian Fuel Consumption Ratings dataset covering model years 2015–2024.
+The project uses the TurkishFoods-25 dataset
+available through Hugging Face.
 
-| Dataset Property | Value |
+Dataset source:
+
+https://huggingface.co/datasets/yunusserhat/TurkishFoods-25
+
+The original dataset contains 11,461 labeled
+images belonging to 25 traditional Turkish
+food categories.
+
+Examples include baklava, kebap, manti,
+lahmacun, simit, borek and Izmir kofte.
+
+The dataset provides predefined training,
+validation and test splits.
+
+### 9.4 Data Validation
+
+Before training, the dataset was examined for
+invalid images, incorrect labels, duplicate
+images and class distribution.
+
+| Validation Metric | Result |
 |---|---:|
-| Original Records | 10,060 |
-| Original Columns | 15 |
-| Duplicate Records | 0 |
-| Missing Target Values | 0 |
-| Missing CO2 Rating Values | 1,128 |
-| Missing Smog Rating Values | 2,234 |
+| Original images | 11,461 |
+| Valid images | 11,461 |
+| Invalid images | 0 |
+| Unique images | 11,370 |
+| Exact duplicate groups | 90 |
+| Cross-split duplicate groups | 23 |
+| Conflicting label groups | 5 |
+| Number of classes | 25 |
 
-The raw dataset was preserved, and its SHA-256 checksum was recorded in the data validation report.
+Exact image duplicates were identified using
+SHA-256 hashes of decoded RGB image content
+and image dimensions.
 
-### 9.4 Data Pipeline
-
-The preprocessing pipeline follows the reproducibility and validation principles investigated in Lab 4.
-
-The main stages are:
-
-1. Raw data loading.
-2. Schema validation.
-3. Missing value analysis.
-4. Duplicate detection.
-5. Feature selection.
-6. Feature engineering.
-7. Reproducible dataset splitting.
-8. Numerical preprocessing.
-9. Categorical preprocessing.
-10. Processed data and validation report generation.
-
-Numerical features include model year, engine displacement, cylinder count, and engineered engine displacement per cylinder.
-
-Categorical features include manufacturer, vehicle model, vehicle class, transmission, and fuel type.
+![Class Distribution](individual_project/results/class_distribution.png)
 
 ### 9.5 Data Leakage Prevention
 
-The following columns were excluded from the model inputs:
+Cross-split duplicate images may introduce
+data leakage and artificially increase
+evaluation performance.
 
-- City fuel consumption.
-- Highway fuel consumption.
-- Combined fuel consumption in MPG.
-- CO2 emissions.
-- CO2 rating.
-- Smog rating.
+A deterministic cleaning strategy was applied.
 
-These variables were excluded because some are directly derived from or closely associated with the prediction target.
+The cleaning policy prioritized existing
+test images over validation images and
+validation images over training images.
 
-The target variable is Combined (L/100 km).
+Only one copy of each consistently labeled
+duplicate image was retained.
 
-Preprocessing was fitted exclusively on the training split and subsequently applied to the validation and test splits.
+All copies belonging to duplicate groups
+with conflicting class labels were removed.
 
-No original row indices overlapped between the three splits.
+A total of 96 images were removed.
+
+The original dataset was preserved, and a
+separate cleaned dataset was created.
+
+The exact duplicate retention check passed.
+
+This approach does not guarantee the removal
+of visually similar or modified duplicate images.
 
 ### 9.6 Dataset Splitting
 
-| Split | Percentage | Samples |
-|---|---:|---:|
-| Training | 70% | 7,042 |
-| Validation | 15% | 1,509 |
-| Test | 15% | 1,509 |
-| Total | 100% | 10,060 |
-
-Median imputation and standardization were used for numerical features.
-
-Most-frequent imputation and one-hot encoding were used for categorical features.
-
-The preprocessing pipeline generated 1,988 input features.
-
-All processed input and target values passed finite-value validation.
-
-### 9.7 Baseline Model Architecture
-
-The baseline model is a Multi-Layer Perceptron designed for regression.
-
-| Layer | Output Dimension | Activation |
-|---|---:|---|
-| Input | 1988 | — |
-| Hidden Layer 1 | 128 | ReLU |
-| Hidden Layer 2 | 64 | ReLU |
-| Hidden Layer 3 | 32 | ReLU |
-| Output | 1 | Linear |
-
-The model contains 264,961 trainable parameters.
-
-### 9.8 Training Configuration
-
-| Parameter | Value |
-|---|---|
-| Optimizer | Adam |
-| Learning Rate | 0.001 |
-| Loss Function | Mean Squared Error |
-| Batch Size | 64 |
-| Maximum Epochs | 100 |
-| Early Stopping Patience | 15 |
-| Random Seed | 42 |
-| Precision | FP32 |
-| Execution Device | CPU |
-
-Model selection was performed using validation MSE.
-
-The best checkpoint was restored before final test evaluation.
-
-### 9.9 Training Results
-
-| Metric | Result |
-|---|---:|
-| Completed Epochs | 41 |
-| Best Epoch | 26 |
-| Training Time | 4.4406 seconds |
-| Best Validation MSE | 0.236517 |
-| Checkpoint Reload Validation | Passed |
-
-![Training Curves](individual_project/results/training_loss.png)
-
-Training was stopped after 15 consecutive epochs without improvement in validation MSE.
-
-### 9.10 Regression Evaluation
-
-| Metric | Training | Validation | Test |
+| Split | Original | Removed | Cleaned |
 |---|---:|---:|---:|
-| MAE | 0.169487 | 0.307189 | 0.320751 |
-| MSE | 0.056960 | 0.236517 | 0.262439 |
-| RMSE | 0.238663 | 0.486330 | 0.512288 |
-| R² | 0.992800 | 0.969280 | 0.967024 |
+| Training | 9,168 | 90 | 9,078 |
+| Validation | 1,146 | 3 | 1,143 |
+| Test | 1,147 | 3 | 1,144 |
+| Total | 11,461 | 96 | 11,365 |
 
-![Actual vs Predicted](individual_project/results/actual_vs_predicted.png)
+All 25 food categories were preserved in
+each dataset split.
 
-![Residual Distribution](individual_project/results/residual_distribution.png)
+The training split was used for optimization
+of model parameters.
 
-The test MAE indicates an average absolute prediction error of approximately 0.321 litres per 100 kilometres.
+The validation split was used for checkpoint
+selection.
 
-The R² score indicates that approximately 96.70% of the variance in the held-out test targets is explained by the model.
+The test split was reserved for baseline
+performance evaluation after training.
 
-### 9.11 Comparison with a Naive Baseline
+### 9.7 Image Preprocessing
 
-A naive regression reference was constructed using the mean fuel consumption of the training targets.
+All images were converted to RGB format.
 
-| Metric | Naive Mean Baseline | MLP Baseline |
+The input image dimensions were 224 × 224 pixels.
+
+Training transformations included:
+
+- Random resized cropping
+- Random horizontal flipping
+- Random rotation
+- Color jitter
+- Tensor conversion
+- ImageNet normalization
+
+Validation and test transformations included:
+
+- Resize to 256 pixels
+- Center crop to 224 × 224 pixels
+- Tensor conversion
+- ImageNet normalization
+
+Random data augmentation was applied only
+to the training split.
+
+ImageNet normalization parameters:
+
+| Channel | Mean | Standard Deviation |
 |---|---:|---:|
-| MAE | 2.194054 | 0.320751 |
-| MSE | 7.960338 | 0.262439 |
-| RMSE | 2.821407 | 0.512288 |
-| R² | -0.000240 | 0.967024 |
+| Red | 0.485 | 0.229 |
+| Green | 0.456 | 0.224 |
+| Blue | 0.406 | 0.225 |
 
-The MLP substantially outperformed the naive mean predictor on the held-out test dataset.
+The preprocessing pipeline successfully
+produced batches with dimensions:
+
+32 × 3 × 224 × 224
+
+### 9.8 Baseline Model Architecture
+
+The baseline uses MobileNetV3-Small, a
+lightweight convolutional neural network.
+
+Transfer learning was implemented using
+pretrained ImageNet weights.
+
+The final classification layer was replaced
+with a new linear layer containing 25 outputs.
+
+All model parameters were trainable.
+
+| Architecture Property | Value |
+|---|---:|
+| Input channels | 3 |
+| Input height | 224 |
+| Input width | 224 |
+| Output classes | 25 |
+| Total parameters | 1,543,481 |
+| Trainable parameters | 1,543,481 |
+| Estimated FP32 parameter size | 6.1739 MB |
+
+The model architecture was successfully
+validated using Apple MPS acceleration.
+
+### 9.9 Training Configuration
+
+| Configuration | Value |
+|---|---|
+| Framework | PyTorch |
+| Architecture | MobileNetV3-Small |
+| Pretrained weights | IMAGENET1K_V1 |
+| Optimizer | Adam |
+| Loss function | Cross-Entropy |
+| Epochs | 10 |
+| Batch size | 32 |
+| Backbone learning rate | 0.0001 |
+| Classifier learning rate | 0.001 |
+| Training device | Apple MPS |
+| DataLoader workers | 0 |
+| Random seed | 42 |
+| Precision | FP32 |
+
+Separate learning rates were used for the
+feature extraction layers and classifier.
+
+The lower backbone learning rate was selected
+to preserve useful pretrained image features.
+
+The model checkpoint with the highest
+validation accuracy was saved.
+
+### 9.10 Training Results
+
+| Epoch | Train Loss | Train Accuracy | Validation Loss | Validation Accuracy | Validation Macro F1 |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1.2623 | 63.09% | 0.7396 | 78.22% | 0.7816 |
+| 2 | 0.6508 | 80.17% | 0.6333 | 81.01% | 0.8070 |
+| 3 | 0.5103 | 84.30% | 0.5730 | 83.90% | 0.8369 |
+| 4 | 0.3940 | 87.94% | 0.5443 | 84.16% | 0.8342 |
+| 5 | 0.3114 | 90.00% | 0.5667 | 83.03% | 0.8282 |
+| 6 | 0.2866 | 90.61% | 0.5817 | 83.81% | 0.8347 |
+| 7 | 0.2350 | 92.37% | 0.6488 | 83.11% | 0.8260 |
+| 8 | 0.1999 | 93.46% | 0.6645 | 82.76% | 0.8256 |
+| 9 | 0.1812 | 93.74% | 0.5868 | 83.99% | 0.8384 |
+| 10 | 0.1480 | 95.32% | 0.5883 | 85.83% | 0.8568 |
+
+The highest validation accuracy was achieved
+at epoch 10.
+
+The total training duration was approximately
+606.34 seconds.
+
+![Training Accuracy](individual_project/results/training_accuracy.png)
+
+![Training Loss](individual_project/results/training_loss.png)
+
+Training accuracy increased consistently
+throughout the experiment.
+
+However, validation performance fluctuated
+after the initial epochs.
+
+The difference between final training and
+validation accuracy suggests some overfitting.
+
+Further regularization and learning rate
+scheduling may improve generalization.
+
+### 9.11 Classification Evaluation
+
+The selected baseline checkpoint was evaluated
+on 1,144 held-out test images using the CPU.
+
+| Evaluation Metric | Result |
+|---|---:|
+| Test loss | 0.691296 |
+| Test accuracy | 84.2657% |
+| Top-3 accuracy | 95.2797% |
+| Macro F1-score | 0.840111 |
+| Macro precision | 0.853461 |
+| Macro recall | 0.833613 |
+| Correct predictions | 964 |
+| Incorrect predictions | 180 |
+
+The model correctly classified 964 out of
+1,144 test images.
+
+The correct food category appeared among
+the three highest-scoring predictions for
+approximately 95.28% of the test images.
+
+Macro-averaged metrics were included because
+the dataset contains unequal class frequencies.
+
+![Confusion Matrix](individual_project/results/confusion_matrix.png)
+
+Detailed class-level performance is available
+in the classification report and confusion
+matrix CSV files.
 
 ### 9.12 Model Efficiency
 
-| Metric | Result |
+The trained FP32 model checkpoint has a
+file size of approximately 6.2973 MB.
+
+CPU inference performance was measured using
+a preprocessed image with batch size 1.
+
+Benchmark configuration:
+
+| Configuration | Value |
+|---|---|
+| Device | Apple Silicon CPU |
+| Operating system | macOS 26.6.2 |
+| CPU threads | 4 |
+| Batch size | 1 |
+| Warmup runs | 30 |
+| Timed runs | 200 |
+| Precision | FP32 |
+
+| Performance Metric | Result |
 |---|---:|
-| Trainable Parameters | 264,961 |
-| Model Size | 1.063713 MB |
-| Model Size | 1.014436 MiB |
-| Mean Latency | 0.029018 ms |
-| Median Latency | 0.028292 ms |
-| P95 Latency | 0.033801 ms |
+| Model file size | 6.2973 MB |
+| Mean latency | 43.3891 ms |
+| Median latency | 40.8346 ms |
+| P95 latency | 53.4221 ms |
+| P99 latency | 84.2363 ms |
+| Standard deviation | 7.5515 ms |
+| Minimum latency | 28.8685 ms |
+| Maximum latency | 93.0113 ms |
 
-Latency was measured on preprocessed input tensors using one CPU thread and batch size one.
+![Inference Latency](individual_project/results/inference_latency.png)
 
-The measurements exclude raw input preprocessing and external application overhead.
+The benchmark measures model inference only.
+
+Image decoding, preprocessing, file upload
+and application interface overhead are
+excluded from the measurements.
+
+The results establish an initial performance
+reference for future model optimization.
 
 ### 9.13 Success Criteria
 
-| Metric | Target | Result | Status |
-|---|---:|---:|---|
-| MAE (L/100 km) | ≤ 1.00 | 0.320751 | Achieved |
-| R² | ≥ 0.90 | 0.967024 | Achieved |
-| Model Size (MB) | ≤ 5.00 | 1.063713 | Achieved |
-| Model-only Latency (ms) | ≤ 50.00 | 0.028292 | Achieved |
+| Metric | Proposed Target | Measured Result | Status |
+|---|---|---|---|
+| Test accuracy | >= 85% | 84.27% | Not met |
+| Baseline model size | <= 10 MB | 6.30 MB | Met |
+| CPU mean inference latency | <= 100 ms | 43.39 ms | Met |
+| Optimized model size | <= 5 MB | Not measured | Pending |
+| Macro F1-score | Reported | 0.8401 | Met |
 
-All four predefined targets were achieved under the evaluated conditions.
+The baseline successfully achieved the
+model size and CPU latency requirements.
+
+Test accuracy was approximately 0.73
+percentage points below the proposed target.
+
+The baseline milestone provides a measurable
+reference for further development.
+
+The results are reported without modification
+to reflect the actual experimental outcome.
 
 ### 9.14 Milestone Deliverables
 
-The individual project includes the following artifacts:
+The individual project contains the following
+implementation files:
 
-- individual_project/data_pipeline.py
-- individual_project/train_baseline.py
-- individual_project/checkpoints/fuel_baseline.pt
-- individual_project/data/processed/preprocessor.joblib
-- individual_project/data/processed/feature_names.json
-- individual_project/data/processed/split_indices.csv
-- individual_project/results/data_validation.json
-- individual_project/results/training_history.csv
-- individual_project/results/test_predictions.csv
-- individual_project/results/baseline_benchmark.csv
-- individual_project/metrics.json
+- `individual_project/download_dataset.py`
+- `individual_project/validate_dataset.py`
+- `individual_project/clean_dataset.py`
+- `individual_project/data_pipeline.py`
+- `individual_project/model.py`
+- `individual_project/train_baseline.py`
+- `individual_project/evaluate_baseline.py`
+- `individual_project/requirements.txt`
 
-The baseline implementation, trained checkpoint, and experimental evidence are prepared for version-controlled submission.
+The trained model and experimental evidence:
 
-### 9.15 Future Work
+- [Baseline model](individual_project/checkpoints/food_baseline.pt)
+- [Evaluation metrics](individual_project/metrics.json)
+- [Dataset information](individual_project/results/dataset_info.json)
+- [Data validation](individual_project/results/data_validation.json)
+- [Cleaning report](individual_project/results/cleaning_report.json)
+- [Duplicate details](individual_project/results/duplicate_details.json)
+- [Removed indices](individual_project/results/removed_indices.json)
+- [Preprocessing configuration](individual_project/results/preprocessing_config.json)
+- [Model information](individual_project/results/model_info.json)
+- [Training history](individual_project/results/training_history.csv)
+- [Training summary](individual_project/results/training_summary.json)
+- [Classification report](individual_project/results/classification_report.csv)
+- [Confusion matrix](individual_project/results/confusion_matrix.csv)
+- [Test predictions](individual_project/results/test_predictions.csv)
+- [CPU benchmark](individual_project/results/baseline_benchmark.csv)
 
-Future development will investigate INT8 quantization of the MLP baseline and compare its prediction quality, storage requirements, and inference latency with the current FP32 implementation.
+The original and cleaned image datasets
+are stored locally and excluded from Git
+using the project-specific .gitignore file.
 
-Additional work should evaluate generalization to previously unseen vehicle models and newer model years.
+### 9.15 Limitations and Future Work
 
-End-to-end inference measurements should include preprocessing and application overhead.
+The baseline was trained using a single
+random seed and evaluated on one dataset.
+
+Generalization to independently collected
+real-world food photographs has not yet
+been established.
+
+The model recognizes only the 25 supported
+food categories.
+
+Predicted confidence scores are not guaranteed
+to represent calibrated probabilities.
+
+Future work includes:
+
+- Improve model generalization
+- Investigate regularization techniques
+- Apply INT8 quantization
+- Export the model to ONNX
+- Validate ONNX numerical consistency
+- Compare FP32 and INT8 accuracy
+- Compare model size and CPU latency
+- Develop the Streamlit web application
+- Prepare curated food and cultural information
+- Test the application with external photographs
+
+Model optimization and application development
+have not yet been completed.
 
 ---
 
@@ -743,7 +935,7 @@ The following limitations must be considered when interpreting the experimental 
 10. The individual project uses a random row-based dataset split. Related vehicle models may occur in multiple splits.
 11. Generalization to future model years and entirely unseen vehicle models has not been established.
 12. Individual project latency excludes preprocessing and application overhead.
-13. Fuel consumption predictions represent dataset-based standardized consumption estimates rather than guaranteed real-world driving consumption.
+13. The individual project recognizes only the 25 supported Turkish food categories. Generalization to independently collected images and unsupported food categories has not yet been established.
 
 ## 11. Conclusion
 
@@ -761,7 +953,7 @@ Combining structured pruning and knowledge distillation with static quantization
 
 The experiments also demonstrate that quantization does not guarantee lower inference latency. Hardware support, runtime implementation, model architecture, and deployment constraints must be considered together.
 
-The individual project milestone successfully established a reproducible data pipeline and a trained regression baseline. The model achieved a test MAE of 0.320751 L/100 km, an R² score of 0.967024, a model size of approximately 1.064 MB, and a model-only median inference latency of approximately 0.0283 ms.
+The individual project milestone successfully established a reproducible image preprocessing pipeline and a trained MobileNetV3-Small classification baseline. The model achieved a test accuracy of 84.27%, a macro F1-score of 0.8401, a model file size of approximately 6.30 MB, and a model-only mean CPU inference latency of 43.39 ms. The model size and latency targets were achieved, while the proposed 85% test accuracy target was narrowly missed. Further optimization and application development remain planned.
 
 These results provide a reference for subsequent optimization and deployment experiments.
 
@@ -773,5 +965,6 @@ These results provide a reference for subsequent optimization and deployment exp
 4. ONNX Documentation. https://onnx.ai/
 5. ONNX Runtime Documentation. https://onnxruntime.ai/
 6. Fashion-MNIST Dataset. https://github.com/zalandoresearch/fashion-mnist
-7. Natural Resources Canada. Fuel Consumption Ratings, model years 2015–2024.
+7. TurkishFoods-25 Dataset, Hugging Face.
+   https://huggingface.co/datasets/yunusserhat/TurkishFoods-25
 8. Scikit-learn Documentation. https://scikit-learn.org/

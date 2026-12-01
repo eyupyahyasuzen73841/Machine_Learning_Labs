@@ -1,77 +1,38 @@
 {
-    "project": "AI-Based Vehicle Fuel Consumption Prediction",
-    "student_id": "73841",
-    "model": "MLP Regression",
+    "architecture": "MobileNetV3-Small",
     "precision": "FP32",
-    "target_unit": "L/100 km",
-    "seed": 42,
-    "device": "CPU",
-    "cpu_threads": 1,
-    "platform": "macOS-26.6.2-arm64-arm-64bit",
-    "pytorch_version": "2.15.0",
-    "input_features": 1988,
-    "hidden_layers": [
-        128,
-        64,
-        32
-    ],
-    "parameters": 264961,
-    "optimizer": "Adam",
-    "loss_function": "MSE",
-    "learning_rate": 0.001,
-    "batch_size": 64,
-    "max_epochs": 100,
-    "epochs_completed": 41,
-    "best_epoch": 26,
-    "early_stopping_patience": 15,
-    "training_time_seconds": 4.440581166185439,
-    "train_samples": 7042,
-    "validation_samples": 1509,
-    "test_samples": 1509,
-    "train_metrics": {
-        "mae": 0.1694868952035904,
-        "mse": 0.056960102170705795,
-        "rmse": 0.23866315629083973,
-        "r2": 0.9927997589111328
+    "selected_epoch": 10,
+    "test_samples": 1144,
+    "number_of_classes": 25,
+    "test_loss": 0.6912957000565696,
+    "test_accuracy": 0.8426573426573427,
+    "top3_accuracy": 0.9527972027972028,
+    "macro_f1": 0.8401106480334366,
+    "macro_precision": 0.8534606001425611,
+    "macro_recall": 0.8336131291967489,
+    "correct_predictions": 964,
+    "incorrect_predictions": 180,
+    "model_size_mb": 6.297331,
+    "total_parameters": 1543481,
+    "benchmark": {
+        "device": "CPU",
+        "platform": "macOS-26.6.2-arm64-arm-64bit",
+        "cpu_threads": 4,
+        "batch_size": 1,
+        "warmup_runs": 30,
+        "timed_runs": 200,
+        "mean_latency_ms": 43.38912915,
+        "median_latency_ms": 40.834625,
+        "p95_latency_ms": 53.422137499999984,
+        "p99_latency_ms": 84.23629341999994,
+        "std_latency_ms": 7.551544597499355,
+        "min_latency_ms": 28.868458,
+        "max_latency_ms": 93.011291,
+        "scope": "model inference only"
     },
-    "validation_metrics": {
-        "mae": 0.30718904733657837,
-        "mse": 0.2365168184041977,
-        "rmse": 0.4863299480848344,
-        "r2": 0.9692797660827637
-    },
-    "test_metrics": {
-        "mae": 0.320750892162323,
-        "mse": 0.26243942975997925,
-        "rmse": 0.5122884243860867,
-        "r2": 0.9670237302780151
-    },
-    "naive_mean_baseline_test_metrics": {
-        "mae": 2.194054365158081,
-        "mse": 7.960338115692139,
-        "rmse": 2.821407116261696,
-        "r2": -0.0002396106719970703
-    },
-    "model_size_bytes": 1063713,
-    "model_size_mb": 1.063713,
-    "model_size_mib": 1.0144357681274414,
-    "latency": {
-        "mean_latency_ms": 0.029017632930643026,
-        "median_latency_ms": 0.02829195000231266,
-        "p95_latency_ms": 0.03380075407524904
-    },
-    "latency_scope": "Model-only CPU inference, batch size 1",
-    "checkpoint_reload_passed": true,
-    "success_targets": {
-        "mae_max": 1.0,
-        "r2_min": 0.9,
-        "model_size_mb_max": 5.0,
-        "median_latency_ms_max": 50.0
-    },
-    "targets_achieved": {
-        "mae": true,
-        "r2": true,
-        "model_size": true,
-        "model_only_latency": true
+    "targets": {
+        "accuracy_85_percent": false,
+        "model_size_10_mb": true,
+        "mean_latency_100_ms": true
     }
 }

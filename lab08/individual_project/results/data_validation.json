@@ -1,60 +1,16 @@
 {
-    "project": "AI-Based Vehicle Fuel Consumption Prediction",
-    "seed": 42,
-    "source_file": "fuel_consumption.csv",
-    "source_sha256": "adb157dccde5d954d34b8a068f9dd604ad28b0050d2bb3ba17d26678761d2cb7",
-    "original_rows": 10060,
-    "original_columns": 15,
-    "missing_values_before": {
-        "Model year": 0,
-        "Make": 0,
-        "Model": 0,
-        "Vehicle class": 0,
-        "Engine size (L)": 0,
-        "Cylinders": 0,
-        "Transmission": 0,
-        "Fuel type": 0,
-        "City (L/100 km)": 0,
-        "Highway (L/100 km)": 0,
-        "Combined (L/100 km)": 0,
-        "Combined (mpg)": 0,
-        "CO2 emissions (g/km)": 0,
-        "CO2 rating": 1128,
-        "Smog rating": 2234
-    },
-    "original_duplicate_rows": 0,
-    "selected_duplicate_rows_removed": 0,
-    "final_rows": 10060,
-    "target": "Combined (L/100 km)",
-    "target_unit": "L/100 km",
-    "numeric_features": [
-        "Model year",
-        "Engine size (L)",
-        "Cylinders",
-        "Engine size per cylinder"
-    ],
-    "categorical_features": [
-        "Make",
-        "Model",
-        "Vehicle class",
-        "Transmission",
-        "Fuel type"
-    ],
-    "excluded_features": [
-        "City (L/100 km)",
-        "Highway (L/100 km)",
-        "Combined (mpg)",
-        "CO2 emissions (g/km)",
-        "CO2 rating",
-        "Smog rating"
-    ],
-    "processed_feature_count": 1988,
-    "split_sizes": {
-        "train": 7042,
-        "validation": 1509,
-        "test": 1509
-    },
-    "preprocessor_fitted_on": "training split only",
-    "split_overlap": false,
-    "all_processed_values_finite": true
+    "dataset": "TurkishFoods-25",
+    "number_of_classes": 25,
+    "total_images": 11461,
+    "valid_images": 11461,
+    "invalid_images": 0,
+    "unique_images": 11370,
+    "duplicate_groups": 90,
+    "cross_split_duplicate_groups": 23,
+    "conflicting_label_groups": 5,
+    "splits": {
+        "train": 9168,
+        "eval": 1146,
+        "test": 1147
+    }
 }

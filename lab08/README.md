@@ -61,14 +61,19 @@ lab08/
 ├── results/
 ├── individual_project/
 │   ├── checkpoints/
-│   │   └── fuel_baseline.pt
-│   ├── data/
-│   │   ├── raw/
-│   │   └── processed/
+│   │   └── food_baseline.pt
+│   ├── data/ (local only)
 │   ├── results/
+│   ├── download_dataset.py
+│   ├── validate_dataset.py
+│   ├── clean_dataset.py
 │   ├── data_pipeline.py
+│   ├── model.py
 │   ├── train_baseline.py
-│   └── metrics.json
+│   ├── evaluate_baseline.py
+│   ├── requirements.txt
+│   ├── metrics.json
+│   └── .gitignore
 ├── model.py
 ├── train.py
 ├── structured_pruning.py
@@ -105,18 +110,35 @@ python onnx_export.py
 python combined_optimization.py
 ```
 
-Run the individual project:
+Run the individual project from the lab08 directory:
 
 ```bash
-python individual_project/data_pipeline.py
-python individual_project/train_baseline.py
+cd individual_project
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+export SSL_CERT_FILE="$(python -m certifi)"
+
+python download_dataset.py
+python validate_dataset.py
+python clean_dataset.py
+python data_pipeline.py
+python model.py
+python train_baseline.py
+python evaluate_baseline.py
 ```
 
-The individual project requires the Fuel Consumption Ratings CSV dataset at:
+The TurkishFoods-25 dataset is downloaded
+automatically through Hugging Face.
 
-```text
-individual_project/data/raw/fuel_consumption.csv
-```
+The original and cleaned datasets are stored
+locally and excluded from GitHub.
+
+Dataset source:
+https://huggingface.co/datasets/yunusserhat/TurkishFoods-25
+
+---
 
 ## Task 1 – Manual Quantization
 
@@ -211,50 +233,193 @@ These recommendations are based on local CPU measurements. Actual deployment req
 
 ## Task 6 – Individual Project
 
-### AI-Based Vehicle Fuel Consumption Prediction
+### AI-Based Traditional Turkish Food Recognition
 
-The individual project predicts combined vehicle fuel consumption in litres per 100 kilometres using a Multi-Layer Perceptron regression model.
+**Application Name:** Anatolia AI
+
+The objective of this project is to develop an AI
+application that recognizes traditional Turkish
+dishes from images and introduces Turkish food
+culture to other people.
+
+The individual project is separate from the
+Fashion-MNIST experiments in Tasks 1–5.
+
+### Dataset
+
+The TurkishFoods-25 dataset contains 11,461
+images representing 25 traditional Turkish
+food categories.
+
+Dataset source:
+[TurkishFoods-25](https://huggingface.co/datasets/yunusserhat/TurkishFoods-25)
+
+| Dataset Split | Original | Cleaned |
+|---|---:|---:|
+| Training | 9,168 | 9,078 |
+| Validation | 1,146 | 1,143 |
+| Test | 1,147 | 1,144 |
+| Total | 11,461 | 11,365 |
 
 ### Data Pipeline
 
-- Dataset: Canadian Fuel Consumption Ratings
-- Total records: 10,060
-- Training samples: 7,042
-- Validation samples: 1,509
-- Test samples: 1,509
-- Processed input features: 1,988
-- Numerical preprocessing: median imputation and standardization
-- Categorical preprocessing: imputation and one-hot encoding
-- Preprocessing fitted exclusively on training data
-- Direct target-derived features excluded to reduce data leakage
+- Dataset download and local storage
+- Image and label validation
+- Class distribution analysis
+- Exact duplicate detection
+- Cross-split duplicate removal
+- Conflicting label removal
+- RGB image conversion
+- 224 × 224 image preprocessing
+- ImageNet normalization
+- Training-only data augmentation
+
+The validation process identified 90 exact
+duplicate groups, including 23 cross-split
+duplicate groups and 5 conflicting label groups.
+
+A total of 96 images were removed while
+preserving all 25 food categories.
+
+The original dataset was preserved.
 
 ### Baseline Model
 
-Architecture:
+The baseline model uses MobileNetV3-Small with
+pretrained ImageNet weights and transfer learning.
 
-```text
-1988 → 128 → 64 → 32 → 1
+| Configuration | Value |
+|---|---|
+| Architecture | MobileNetV3-Small |
+| Framework | PyTorch |
+| Input size | 3 × 224 × 224 |
+| Output classes | 25 |
+| Parameters | 1,543,481 |
+| Precision | FP32 |
+| Optimizer | Adam |
+| Loss function | Cross-Entropy |
+| Epochs | 10 |
+| Batch size | 32 |
+| Backbone learning rate | 0.0001 |
+| Classifier learning rate | 0.001 |
+| Training device | Apple MPS |
+| Random seed | 42 |
+
+The best checkpoint was selected using
+validation accuracy without using the test
+set for model selection.
+
+### Baseline Results
+
+| Metric | Result |
+|---|---:|
+| Training accuracy | 95.32% |
+| Validation accuracy | 85.83% |
+| Test accuracy | 84.27% |
+| Top-3 test accuracy | 95.28% |
+| Macro F1-score | 0.8401 |
+| Macro precision | 0.8535 |
+| Macro recall | 0.8336 |
+| Correct predictions | 964 / 1,144 |
+| Incorrect predictions | 180 |
+| Model size | 6.2973 MB |
+| Training time | 606.34 seconds |
+| Mean CPU latency | 43.3891 ms |
+| Median CPU latency | 40.8346 ms |
+| P95 CPU latency | 53.4221 ms |
+| P99 CPU latency | 84.2363 ms |
+
+CPU inference latency was measured using four
+CPU threads, batch size 1, 30 warmup runs and
+200 timed runs on a preprocessed image.
+
+Preprocessing and application overhead are
+excluded from the latency measurements.
+
+### Success Criteria
+
+| Requirement | Target | Result | Status |
+|---|---:|---:|---|
+| Test accuracy | >= 85% | 84.27% | Not met |
+| Baseline model size | <= 10 MB | 6.30 MB | Met |
+| CPU mean latency | <= 100 ms | 43.39 ms | Met |
+| Optimized model size | <= 5 MB | Pending | Pending |
+| Macro F1-score | Reported | 0.8401 | Met |
+
+The baseline achieved the model size and
+inference latency targets. Test accuracy was
+0.73 percentage points below the proposed target.
+
+### Experimental Evidence
+
+#### Class Distribution
+
+![Class Distribution](individual_project/results/class_distribution.png)
+
+#### Training Accuracy
+
+![Training Accuracy](individual_project/results/training_accuracy.png)
+
+#### Training Loss
+
+![Training Loss](individual_project/results/training_loss.png)
+
+#### Confusion Matrix
+
+![Confusion Matrix](individual_project/results/confusion_matrix.png)
+
+#### CPU Inference Latency
+
+![Inference Latency](individual_project/results/inference_latency.png)
+
+### Reproduction
+
+Run the following commands from the
+`lab08/individual_project` directory:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+export SSL_CERT_FILE="$(python -m certifi)"
+
+python download_dataset.py
+python validate_dataset.py
+python clean_dataset.py
+python data_pipeline.py
+python model.py
+python train_baseline.py
+python evaluate_baseline.py
 ```
 
-The model uses ReLU activation, Adam optimization, MSE loss, and early stopping based on validation performance.
+### Project Deliverables
 
-| Metric | Test Result | Target |
-|---|---:|---:|
-| MAE (L/100 km) | 0.3208 | ≤ 1.00 |
-| RMSE (L/100 km) | 0.5123 | — |
-| R² | 0.9670 | ≥ 0.90 |
-| Model Size (MB) | 1.0637 | ≤ 5.00 |
-| Median Model Latency (ms) | 0.0283 | ≤ 50.00 |
+- [Dataset information](individual_project/results/dataset_info.json)
+- [Data validation](individual_project/results/data_validation.json)
+- [Cleaning report](individual_project/results/cleaning_report.json)
+- [Training history](individual_project/results/training_history.csv)
+- [Training summary](individual_project/results/training_summary.json)
+- [Baseline model](individual_project/checkpoints/food_baseline.pt)
+- [Evaluation metrics](individual_project/metrics.json)
+- [Classification report](individual_project/results/classification_report.csv)
+- [Test predictions](individual_project/results/test_predictions.csv)
+- [CPU benchmark](individual_project/results/baseline_benchmark.csv)
 
-All four baseline performance targets were achieved under the measured experimental conditions.
+### Future Work
 
-The baseline contains 264,961 parameters. Training stopped at epoch 41, and the best validation checkpoint was obtained at epoch 26.
+- Improve generalization and validation performance
+- Apply INT8 quantization
+- Export the model to ONNX
+- Compare FP32 and INT8 performance
+- Develop the Anatolia AI Streamlit application
+- Provide food ingredients, recipes and cultural information
 
-![Training Curves](individual_project/results/training_loss.png)
+The baseline milestone has been completed.
+Model optimization and application development
+remain in progress.
 
-![Actual vs Predicted](individual_project/results/actual_vs_predicted.png)
-
-Detailed project metrics are available in [metrics.json](individual_project/metrics.json).
+---
 
 ## Limitations
 
@@ -264,14 +429,20 @@ Detailed project metrics are available in [metrics.json](individual_project/metr
 - The quantization and ONNX export APIs used generated deprecation warnings.
 - Latency measurements depend on hardware, runtime, and system conditions.
 - TinyML deployment was not validated on a physical microcontroller.
-- The fuel consumption model uses a random data split, so generalization to entirely unseen vehicle models and future model years has not been established.
+- The individual project recognizes only 25 Turkish food categories. Generalization to independently collected food images has not yet been established.
+- The baseline test accuracy was slightly below the proposed 85% target.
+- Exact duplicate removal does not guarantee the removal of visually similar images.
 - Individual project latency measures model inference only and excludes preprocessing.
 
 ## Conclusion
 
 This laboratory demonstrates that numerical precision optimization can significantly reduce model storage requirements while preserving predictive performance. Combining structural model compression and quantization provides additional deployment opportunities.
 
-The individual project milestone includes a reproducible data pipeline, a trained FP32 regression model, validation evidence, and measured baseline performance metrics.
+The individual project milestone includes a reproducible image preprocessing pipeline, a trained FP32 MobileNetV3-Small classification model, and measured baseline performance metrics.
+
+The model achieved 84.27% test accuracy, 95.28% Top-3 accuracy, a macro F1-score of 0.8401, a model size of 6.30 MB, and a mean CPU inference latency of 43.39 ms.
+
+The baseline milestone has been completed. INT8 quantization, ONNX export, and Streamlit application development remain planned.
 
 ## References
 
@@ -281,4 +452,4 @@ The individual project milestone includes a reproducible data pipeline, a traine
 - ONNX Documentation: https://onnx.ai/
 - ONNX Runtime Documentation: https://onnxruntime.ai/
 - Fashion-MNIST Dataset.
-- Natural Resources Canada, Fuel Consumption Ratings.
+- TurkishFoods-25 Dataset: https://huggingface.co/datasets/yunusserhat/TurkishFoods-25

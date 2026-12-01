@@ -1,0 +1,37 @@
+{
+    "dataset_name": "yunusserhat/TurkishFoods-25",
+    "total_images": 11461,
+    "number_of_classes": 25,
+    "classes": [
+        "asure",
+        "baklava",
+        "biber_dolmasi",
+        "borek",
+        "cig_kofte",
+        "enginar",
+        "et_sote",
+        "gozleme",
+        "hamsi",
+        "hunkar_begendi",
+        "icli_kofte",
+        "ispanak",
+        "izmir_kofte",
+        "karniyarik",
+        "kebap",
+        "kisir",
+        "kuru_fasulye",
+        "lahmacun",
+        "lokum",
+        "manti",
+        "mucver",
+        "pirinc_pilavi",
+        "simit",
+        "taze_fasulye",
+        "yaprak_sarma"
+    ],
+    "splits": {
+        "train": 9168,
+        "eval": 1146,
+        "test": 1147
+    }
+}
