@@ -394,7 +394,7 @@ and cultural exploration purposes.
 - [x] New project topic selection
 - [x] Updated project proposal preparation
 - [x] Dataset selection
-- [ ] Instructor approval
+- [x] Instructor approval
 - [x] Dataset downloading
 - [x] Dataset validation
 - [x] Duplicate detection
