@@ -215,23 +215,56 @@ configuration.
 
 ### Task 8 – Individual Project Proposal
 
-**Project Title:** AI-Based Vehicle Fuel Consumption Prediction
+**Project Title:** AI-Based Traditional Turkish Food Recognition
 
-The proposed project uses a lightweight
-Multi-Layer Perceptron to estimate vehicle fuel
-consumption from vehicle characteristics.
+The aim of this project is to develop an AI application
+that recognizes traditional Turkish dishes from photos
+and introduces Turkish food culture to other people.
 
-Planned optimization: INT8 quantization.
+**Dataset:** TurkishFoods-25
 
-Target requirements:
+- Total images: 11,461
+- Food categories: 25
+- Training images: 9,168
+- Validation images: 1,146
+- Test images: 1,147
 
-- MAE: 1 L/100 km or lower
-- R2 score: 0.90 or higher
-- Model size: 5 MB or smaller
-- Inference latency: 50 ms or lower
+Dataset source:
+[TurkishFoods-25](https://huggingface.co/datasets/yunusserhat/TurkishFoods-25)
+
+**Proposed Method:**
+
+A lightweight Convolutional Neural Network (CNN),
+such as MobileNetV3-Small, will be trained using
+PyTorch, cross-entropy loss and the Adam optimizer.
+
+A Streamlit web application will allow users to
+upload food photos and view the predicted dish,
+ingredients, recipes and cultural information.
+
+**Planned Optimization:**
+
+- INT8 quantization
+- ONNX export
+- FP32 and INT8 performance comparison
+
+**Target Requirements:**
+
+- Test accuracy: 85% or higher
+- Baseline model size: 10 MB or smaller
+- Optimized model size: 5 MB or smaller
+- CPU inference latency: 100 ms or lower
+- Macro F1-score evaluation
+
+**Expected Results:**
+
+A functional AI-based web application that recognizes
+25 traditional Turkish dishes and provides information
+about Turkish cuisine and culture.
 
 These values are proposed targets, not measured
-project results.
+project results. Model training and application
+development are planned.
 
 [Individual Project Proposal (PDF)](Individual_Project_Proposal_73841.pdf)
 

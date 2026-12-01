@@ -518,60 +518,125 @@ process is interrupted.
 
 ### Project Title
 
-AI-Based Vehicle Fuel Consumption Prediction
+AI-Based Traditional Turkish Food Recognition
 
 ### Problem and Motivation
 
-The proposed project aims to estimate vehicle
-fuel consumption using machine learning.
+The aim of this project is to develop an AI-based
+application that recognizes traditional Turkish
+dishes from photos.
 
-The system will predict standardized combined
-fuel consumption in liters per 100 kilometers
-based on vehicle characteristics.
+The application will help users discover Turkish
+cuisine, traditional recipes and cultural information.
+
+As a student from Türkiye, I want to introduce
+my culture through artificial intelligence.
 
 ### Dataset
 
-The proposed dataset is the Canadian Fuel
-Consumption Ratings dataset.
+The proposed dataset is TurkishFoods-25.
 
-Potential input features include:
+| Dataset Information | Value |
+|---|---:|
+| Total images | 11,461 |
+| Food categories | 25 |
+| Training images | 9,168 |
+| Validation images | 1,146 |
+| Test images | 1,147 |
 
-- Engine size
-- Number of cylinders
-- Transmission type
-- Fuel type
+Dataset source:
 
-The target variable is combined fuel consumption.
+https://huggingface.co/datasets/yunusserhat/TurkishFoods-25
+
+The images will be resized and normalized before
+model training.
+
+Data augmentation will be applied only to the
+training dataset.
+
+The target variable is the food category.
 
 ### Proposed Model
 
-A lightweight Multi-Layer Perceptron will be
-implemented using PyTorch.
+A lightweight Convolutional Neural Network (CNN),
+such as MobileNetV3-Small, will be implemented
+using PyTorch.
 
-The problem will be treated as a regression task.
+The problem will be treated as a multi-class
+image classification task.
 
-The model will use mean squared error during
-training and will be evaluated using MAE and
-R2 score.
+The model will use cross-entropy loss and the
+Adam optimizer during training.
+
+Model performance will be evaluated using
+accuracy, macro F1-score and a confusion matrix.
+
+### Proposed Application
+
+A Streamlit web application will allow users to
+upload a food photo and receive an AI prediction.
+
+The application is expected to provide:
+
+- Food recognition
+- Predicted food name
+- Prediction confidence
+- Top three predictions
+- Traditional ingredients
+- Recipe information
+- Cultural and regional information
+- Turkish and English language support
+
+Recipe and cultural information will be provided
+through a separately curated information file.
 
 ### Planned Optimization
 
 INT8 quantization will be investigated to reduce
-model size and improve deployment efficiency.
+model size and potentially improve CPU inference
+efficiency.
+
+The model will also be exported to ONNX format
+for deployment and runtime evaluation.
+
+The original FP32 model and the optimized model
+will be compared in terms of:
+
+- Classification accuracy
+- Macro F1-score
+- Model size
+- Inference latency
 
 ### Success Metrics and Deployment Constraints
 
 | Metric | Target |
 |---|---|
-| Mean Absolute Error | <= 1 L/100 km |
-| R2 score | >= 0.90 |
-| Model size | <= 5 MB |
-| Inference latency | <= 50 ms |
+| Test accuracy | >= 85% |
+| Baseline model size | <= 10 MB |
+| Optimized model size | <= 5 MB |
+| CPU inference latency | <= 100 ms per image |
+| Supported food categories | 25 |
+| Evaluation metric | Macro F1-score |
 | Deployment platform | CPU-based application |
 | User interface | Streamlit |
 
+Inference latency refers to model inference only.
+
 These values represent proposed project targets,
 not experimentally measured results.
+
+### Expected Results
+
+The expected result is a functional AI-based web
+application that recognizes 25 traditional Turkish
+dishes from photos.
+
+The application will provide information about
+traditional ingredients, recipes and Turkish culture.
+
+The optimized model is expected to provide a
+balance between accuracy, model size and
+inference speed.
 
 The individual project is separate from the
 Fashion-MNIST experiments conducted in Tasks 1–7.

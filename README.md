@@ -56,52 +56,99 @@ and hardware performance.
 
 ## Individual Project
 
-### AI-Based Vehicle Fuel Consumption Prediction
+### AI-Based Traditional Turkish Food Recognition
 
-The objective of this project is to develop a machine
-learning application that predicts vehicle fuel consumption
-using vehicle characteristics.
+**Application Name:** Anatolia AI
 
-The model uses a Multi-Layer Perceptron (MLP) to solve
-a regression problem.
+The objective of this project is to develop an
+AI-based application that recognizes traditional
+Turkish dishes from photos.
 
-The predicted output is fuel consumption in liters
-per 100 kilometers.
+The project aims to introduce Turkish cuisine,
+traditional recipes and cultural heritage to
+people from different countries.
 
-### Baseline Model Results
+### Dataset
 
-| Metric | Result |
+The proposed dataset is TurkishFoods-25.
+
+| Dataset Information | Value |
 |---|---:|
-| R-squared Score | 0.9670 |
-| Mean Absolute Error | 0.32075 L/100 km |
-| Model Size | Approximately 1.06 MB |
-| Mean Inference Latency | Approximately 0.0283 ms |
+| Total images | 11,461 |
+| Food categories | 25 |
+| Training images | 9,168 |
+| Validation images | 1,146 |
+| Test images | 1,147 |
 
-These results represent the initial baseline model.
+[Dataset Source](https://huggingface.co/datasets/yunusserhat/TurkishFoods-25)
 
-Inference latency excludes preprocessing and
-application interface overhead.
+### Proposed Method
+
+- Convolutional Neural Network (CNN)
+- MobileNetV3-Small
+- PyTorch
+- Image classification
+- Cross-entropy loss
+- Adam optimizer
+- Transfer learning
+- INT8 quantization
+- ONNX export
+- Streamlit web application
+
+### Target Performance
+
+| Metric | Target |
+|---|---|
+| Test accuracy | >= 85% |
+| Baseline model size | <= 10 MB |
+| Optimized model size | <= 5 MB |
+| CPU inference latency | <= 100 ms |
+| Supported food categories | 25 |
+
+These values are proposed targets, not measured
+results. Inference latency refers to model
+inference only.
 
 ### Planned Application Features
 
-- AI-based fuel consumption prediction
-- Vehicle information input
-- Vehicle comparison
-- Fuel cost calculation
-- Interactive web interface
+- AI-based Turkish food recognition
+- Image upload and camera input
+- Prediction confidence
+- Top three predictions
+- Traditional ingredients
+- Recipe information
+- Cultural and regional information
+- Turkish and English language support
 - Model performance visualization
+
+### Expected Results
+
+A functional AI-based web application that
+recognizes 25 traditional Turkish dishes
+and introduces Turkish food culture.
+
+The optimized model is expected to provide
+a balance between accuracy, model size
+and inference speed.
 
 ### Project Progress
 
-- [x] Project topic selection
-- [x] Project proposal preparation
-- [x] Dataset preparation
-- [x] Baseline model training
-- [x] Initial performance evaluation
+- [x] New project topic selection
+- [x] Updated project proposal preparation
+- [x] Dataset selection
+- [ ] Instructor approval
+- [ ] Dataset preparation and validation
+- [ ] Baseline model training
+- [ ] Initial performance evaluation
 - [ ] Model optimization
+- [ ] ONNX export
 - [ ] Web application development
 - [ ] Application testing
 - [ ] Final project evaluation
+
+### Project Proposal
+
+[Individual Project Proposal (PDF)](Individual_Project_Proposal_73841.pdf)
 
 ## Laboratory Progress
 
