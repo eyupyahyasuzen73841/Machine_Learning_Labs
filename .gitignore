@@ -1,0 +1,40 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+
+# MLflow local files
+mlruns/
+mlartifacts/
+mlflow.db*
+
+# Environment variables and secrets
+.env
+.env.local
+
+# Build files
+build/
+dist/
+*.egg-info/
