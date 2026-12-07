@@ -1,0 +1,3 @@
+scenario,accuracy_percent,mean_confidence,input_mean,ks_statistic,p_value,drift_detected,status
+normal_input,93.0,0.9578781273961067,-0.4052730016538408,0.044,0.8943428680278723,False,NORMAL
+shifted_input,64.5,0.8157200047373772,0.2758625035494333,0.917,3.969929364903169e-160,True,ALERT

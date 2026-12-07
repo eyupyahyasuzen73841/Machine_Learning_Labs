@@ -607,3 +607,71 @@ Engineering of Artificial Intelligence
 
 This repository is maintained for educational and
 academic purposes as part of the Machine Learning course.
+---
+
+## Lab 10 – Deployment and MLOps
+
+### Implemented Features
+
+- FastAPI REST API for Fashion-MNIST classification
+- FP32 TeacherCNN model deployment
+- Input schema and validation
+- Automated preprocessing and API tests
+- Accuracy regression testing
+- Locust concurrent load testing
+- GitHub Actions continuous integration
+- Request monitoring and JSONL logging
+- Kolmogorov-Smirnov drift detection
+- Controlled data drift simulation
+- Retraining policy
+- Hidden technical debt analysis
+
+### Experimental Results
+
+| Metric | Result |
+|---|---:|
+| Regression accuracy | 92.70% |
+| Required accuracy | 90.40% |
+| Local automated tests | 16/16 |
+| Load-test requests | 31216 |
+| Load-test failures | 0 |
+| Maximum tested concurrent users | 100 |
+| Maximum measured throughput | 654.48 requests/s |
+| Normal input accuracy | 93.00% |
+| Shifted input accuracy | 64.50% |
+| Accuracy degradation | 28.50 percentage points |
+| Drift alert | Successfully triggered |
+
+### Continuous Integration
+
+- [Successful CI run](https://github.com/eyupyahyasuzen73841/Machine_Learning_Labs/actions/runs/47902793431)
+- [Intentional failure demonstration](https://github.com/eyupyahyasuzen73841/Machine_Learning_Labs/actions/runs/47904879777)
+
+### Individual Project – Anatolia AI
+
+AI-based Turkish food recognition application using
+MobileNetV3-Small, FastAPI and a web interface.
+
+| Metric | Result |
+|---|---:|
+| Food categories | 25 |
+| Test accuracy | 84.27% |
+| Top-3 accuracy | 95.28% |
+| Model size | 6.30 MB |
+| Mean baseline CPU inference latency | 43.39 ms |
+| Local automated API tests | 9/9 |
+| Correct web demonstration predictions | 3/3 |
+| Local deployment | Working |
+
+### Documentation
+
+- [Lab 10 README](lab10/README.md)
+- [Laboratory Report](lab10/report.md)
+- [Retraining Policy](lab10/RETRAINING_POLICY.md)
+- [Technical Debt Analysis](lab10/TECHNICAL_DEBT.md)
+- [Anatolia AI Individual Project](lab10/individual_project/README.md)
+
+Both applications run locally. Public deployment
+and further individual model optimization remain
+future work.
+

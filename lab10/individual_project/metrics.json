@@ -1,0 +1,38 @@
+{
+    "architecture": "MobileNetV3-Small",
+    "precision": "FP32",
+    "selected_epoch": 10,
+    "test_samples": 1144,
+    "number_of_classes": 25,
+    "test_loss": 0.6912957000565696,
+    "test_accuracy": 0.8426573426573427,
+    "top3_accuracy": 0.9527972027972028,
+    "macro_f1": 0.8401106480334366,
+    "macro_precision": 0.8534606001425611,
+    "macro_recall": 0.8336131291967489,
+    "correct_predictions": 964,
+    "incorrect_predictions": 180,
+    "model_size_mb": 6.297331,
+    "total_parameters": 1543481,
+    "benchmark": {
+        "device": "CPU",
+        "platform": "macOS-26.6.2-arm64-arm-64bit",
+        "cpu_threads": 4,
+        "batch_size": 1,
+        "warmup_runs": 30,
+        "timed_runs": 200,
+        "mean_latency_ms": 43.38912915,
+        "median_latency_ms": 40.834625,
+        "p95_latency_ms": 53.422137499999984,
+        "p99_latency_ms": 84.23629341999994,
+        "std_latency_ms": 7.551544597499355,
+        "min_latency_ms": 28.868458,
+        "max_latency_ms": 93.011291,
+        "scope": "model inference only"
+    },
+    "targets": {
+        "accuracy_85_percent": false,
+        "model_size_10_mb": true,
+        "mean_latency_100_ms": true
+    }
+}

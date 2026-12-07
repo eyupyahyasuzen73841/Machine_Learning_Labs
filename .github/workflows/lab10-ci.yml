@@ -31,15 +31,23 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements-ci.txt
+          python -m pip install -r individual_project/requirements.txt
 
-      - name: Verify model artifact
+      - name: Verify model artifacts
         run: |
           test -f checkpoints/baseline_fp32.pt
+          test -f individual_project/checkpoints/food_baseline.pt
 
-      - name: Run all tests
+      - name: Run Lab 10 tests
         run: |
           export SSL_CERT_FILE="$(python -m certifi)"
+          export LAB10_REQUEST_LOG="$RUNNER_TEMP/lab10_requests.jsonl"
           python -m pytest tests/ -v --junitxml=results/ci_tests.xml
+
+      - name: Run Anatolia AI tests
+        working-directory: lab10/individual_project
+        run: |
+          python -m pytest tests/ -v --junitxml=results/ci_food_tests.xml
 
       - name: Upload test results
         if: always()
@@ -49,3 +57,4 @@ jobs:
           path: |
             lab10/results/ci_tests.xml
             lab10/results/regression_results.json
+            lab10/individual_project/results/ci_food_tests.xml

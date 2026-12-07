@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from model import TeacherCNN
+from monitoring import get_input_hash, log_request
 from schemas import (
     PredictionRequest,
     PredictionResponse,
@@ -76,6 +77,29 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+
+@app.middleware("http")
+async def request_logging_middleware(request: Request, call_next):
+    start = perf_counter()
+    status_code = 500
+
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        return response
+
+    finally:
+        log_request(
+            endpoint=request.url.path,
+            method=request.method,
+            status_code=status_code,
+            latency_ms=(perf_counter() - start) * 1000,
+            input_hash=getattr(request.state, "input_hash", None),
+            prediction=getattr(request.state, "prediction", None),
+            confidence=getattr(request.state, "confidence", None),
+            input_mean=getattr(request.state, "input_mean", None)
+        )
+
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(
     request: Request,
@@ -111,12 +135,16 @@ def predict(data: PredictionRequest, request: Request):
     start = perf_counter()
 
     tensor = preprocess(data.image)
+    request.state.input_hash = get_input_hash(tensor)
+    request.state.input_mean = float(tensor.mean())
 
     with torch.inference_mode():
         logits = request.app.state.model(tensor)
         probabilities = torch.softmax(logits, dim=1)[0]
 
     predicted_class = int(probabilities.argmax())
+    request.state.prediction = predicted_class
+    request.state.confidence = float(probabilities.max())
     latency_ms = (perf_counter() - start) * 1000
 
     return {

@@ -1,0 +1,4 @@
+image,expected_class,predicted_class,confidence_percent,inference_ms,total_processing_ms,correct
+manti.jpeg,manti,manti,99.96,65.25,148.92,true
+baklava.jpeg,baklava,baklava,99.98,62.55,76.31,true
+lahmacun.jpeg,lahmacun,lahmacun,99.51,59.11,78.80,true

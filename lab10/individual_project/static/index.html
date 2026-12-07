@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatolia AI - Turkish Food Recognition</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f7f3ed;
+    color: #292524;
+}
+
+header {
+    background: #922b2b;
+    color: white;
+    padding: 45px 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 46px;
+    margin: 0 0 12px;
+}
+
+header p {
+    color: #f4ded1;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px #0000000a;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: 27px;
+    color: #922b2b;
+    margin-bottom: 8px;
+}
+
+.stat span {
+    color: #78716c;
+    font-size: 13px;
+}
+
+.upload {
+    text-align: center;
+    border: 2px dashed #d6c5b5;
+    padding: 35px 20px;
+    border-radius: 14px;
+    background: #fffcf8;
+}
+
+button, .file-label {
+    display: inline-block;
+    background: #922b2b;
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#file { display: none; }
+
+#preview {
+    display: none;
+    width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    margin-top: 20px;
+    border-radius: 12px;
+}
+
+#results {
+    display: none;
+    margin-top: 25px;
+}
+
+#foodName {
+    color: #922b2b;
+    font-size: 36px;
+    text-transform: capitalize;
+    margin: 12px 0;
+}
+
+.bar {
+    height: 12px;
+    background: #eee8df;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 8px 0 20px;
+}
+
+.fill {
+    height: 100%;
+    background: #922b2b;
+    border-radius: 8px;
+}
+
+.food-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.food-tag {
+    background: #f7f3ed;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.muted {
+    color: #78716c;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#error {
+    color: #b91c1c;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #78716c;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+a { color: #922b2b; }
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>ARTIFICIAL INTELLIGENCE & TURKISH CUISINE</div>
+    <h1>Anatolia AI</h1>
+    <p>Discover the flavors of Türkiye through artificial intelligence.</p>
+</header>
+
+<main class="container">
+
+    <section class="stats">
+        <div class="card stat">
+            <strong>25</strong>
+            <span>Food Classes</span>
+        </div>
+
+        <div class="card stat">
+            <strong>84.27%</strong>
+            <span>Test Accuracy</span>
+        </div>
+
+        <div class="card stat">
+            <strong>95.28%</strong>
+            <span>Top-3 Accuracy</span>
+        </div>
+
+        <div class="card stat">
+            <strong>6.30 MB</strong>
+            <span>Model Size</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Identify Turkish Food</h2>
+
+        <p class="muted">
+            Upload a photo of a Turkish dish and let our
+            trained MobileNetV3 model identify it.
+        </p>
+
+        <form id="predictForm">
+            <div class="upload">
+                <label for="file" class="file-label">
+                    Choose Food Image
+                </label>
+
+                <input type="file" id="file"
+                       accept="image/jpeg,image/png">
+
+                <p id="fileName" class="muted">
+                    JPG, JPEG or PNG - Maximum 10 MB
+                </p>
+
+                <img id="preview" alt="Uploaded food image">
+            </div>
+
+            <button type="submit" id="predictBtn" disabled>
+                Identify Food
+            </button>
+        </form>
+
+        <div id="error" role="alert"></div>
+    </section>
+
+    <section class="card" id="results" aria-live="polite">
+        <p class="muted">AI RECOGNITION RESULT</p>
+
+        <h2 id="foodName"></h2>
+
+        <p id="confidence"></p>
+
+        <hr>
+
+        <h3>Top 3 Predictions</h3>
+
+        <div id="top3"></div>
+
+        <p id="latency" class="muted"></p>
+
+        <p class="muted">
+            Predictions are estimates from a model trained
+            on 25 supported food categories. Confidence
+            does not guarantee a correct identification.
+        </p>
+    </section>
+
+    <section class="card" style="margin-top:25px">
+        <h2>Supported Turkish Foods</h2>
+        <div id="classes" class="food-list"></div>
+    </section>
+
+    <section class="card" style="margin-top:25px">
+        <h2>About the Model</h2>
+
+        <p class="muted">
+            Anatolia AI uses MobileNetV3-Small with transfer
+            learning to classify 25 traditional Turkish foods.
+            The current prototype uses an FP32 model on CPU.
+        </p>
+
+        <p class="muted">
+            Evaluated on 1,144 test images.
+            Baseline mean CPU inference latency: 43.39 ms.
+        </p>
+
+        <a href="/docs">API Documentation</a> |
+        <a href="/health">System Health</a> |
+        <a href="/model-info">Model Metrics</a>
+    </section>
+
+</main>
+
+<footer>
+    Anatolia AI - Individual Machine Learning Project<br>
+    Eyup Yahya Suzen | Student ID: 73841<br>
+    Vistula University
+</footer>
+
+<script>
+const fileInput = document.getElementById("file");
+const preview = document.getElementById("preview");
+const button = document.getElementById("predictBtn");
+const error = document.getElementById("error");
+const results = document.getElementById("results");
+
+let previewUrl = null;
+
+function prettyName(name) {
+    return name.replaceAll("_", " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+
+    error.textContent = "";
+    results.style.display = "none";
+    button.disabled = true;
+    preview.style.display = "none";
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+        error.textContent = "Please select a JPG or PNG image.";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        error.textContent = "File exceeds the 10 MB limit.";
+        return;
+    }
+
+    previewUrl = URL.createObjectURL(file);
+    preview.src = previewUrl;
+    preview.style.display = "block";
+
+    document.getElementById("fileName").textContent = file.name;
+    button.disabled = false;
+});
+
+document.getElementById("predictForm")
+    .addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const file = fileInput.files[0];
+
+    if (!file) return;
+
+    button.disabled = true;
+    fileInput.disabled = true;
+    button.textContent = "Analyzing image...";
+    error.textContent = "";
+    results.style.display = "none";
+
+    try {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch("/predict", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "Prediction failed."
+            );
+        }
+
+        document.getElementById("foodName").textContent =
+            prettyName(data.prediction);
+
+        document.getElementById("confidence").textContent =
+            "Confidence: " +
+            (data.confidence * 100).toFixed(2) + "%";
+
+        const top3 = document.getElementById("top3");
+        top3.replaceChildren();
+
+        data.top3.forEach(item => {
+            const percentage = item.confidence * 100;
+
+            const label = document.createElement("div");
+
+            label.textContent =
+                prettyName(item.food_name) +
+                " - " + percentage.toFixed(2) + "%";
+
+            const bar = document.createElement("div");
+            bar.className = "bar";
+
+            const fill = document.createElement("div");
+            fill.className = "fill";
+            fill.style.width = percentage + "%";
+
+            bar.appendChild(fill);
+            top3.append(label, bar);
+        });
+
+        document.getElementById("latency").textContent =
+            "Inference latency: " +
+            data.inference_latency_ms.toFixed(2) +
+            " ms | Total processing: " +
+            data.total_processing_ms.toFixed(2) + " ms";
+
+        results.style.display = "block";
+        results.scrollIntoView({behavior: "smooth"});
+
+    } catch (err) {
+        error.textContent = err.message;
+    } finally {
+        button.disabled = false;
+        fileInput.disabled = false;
+        button.textContent = "Identify Food";
+    }
+});
+
+fetch("/classes")
+    .then(response => {
+        if (!response.ok) throw new Error();
+        return response.json();
+    })
+    .then(data => {
+        const container = document.getElementById("classes");
+
+        data.classes.forEach(name => {
+            const tag = document.createElement("span");
+            tag.className = "food-tag";
+            tag.textContent = prettyName(name);
+            container.appendChild(tag);
+        });
+    })
+    .catch(() => {
+        document.getElementById("classes").textContent =
+            "Could not load supported foods.";
+    });
+</script>
+
+</body>
+</html>
