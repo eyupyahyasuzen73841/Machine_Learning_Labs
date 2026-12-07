@@ -1,0 +1,13 @@
+name: GitHub Actions Diagnostic
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Test runner
+        run: echo "GitHub Actions is working"
