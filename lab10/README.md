@@ -456,3 +456,20 @@ Eyup Yahya Suzen
 Student ID: 73841
 Vistula University
 2026
+
+## Screenshot Evidence
+
+- [Lab 10 Screenshot Gallery](screenshots/README.md)
+- [Anatolia AI Screenshot Gallery](individual_project/screenshots/README.md)
+
+### Final CI Verification
+
+Final CI run #6 completed successfully.
+
+- Fashion-MNIST: 16/16 tests passed.
+- Anatolia AI: 9/9 tests passed.
+- Total: 25/25 tests passed.
+
+[Final GitHub Actions Run](https://github.com/eyupyahyasuzen73841/Machine_Learning_Labs/actions/runs/47909686184)
+
+![Final CI Success](screenshots/github_actions/final_workflow_success.png)

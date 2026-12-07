@@ -307,3 +307,29 @@ Eyup Yahya Suzen
 Student ID: 73841
 Vistula University
 2026
+
+## Application Screenshots
+
+[Full Screenshot Gallery](screenshots/README.md)
+
+### Homepage
+
+![Anatolia AI Homepage](screenshots/web_interface/homepage.png)
+
+### Manti Recognition
+
+![Manti Prediction](screenshots/predictions/manti_prediction.png)
+
+### Baklava Recognition
+
+![Baklava Prediction](screenshots/predictions/baklava_prediction.png)
+
+### Lahmacun Recognition
+
+![Lahmacun Prediction](screenshots/predictions/lahmacun_prediction.png)
+
+### Final CI Testing
+
+All nine automated Anatolia AI tests passed on GitHub Actions.
+
+![API Tests](screenshots/api_testing/final_ci_9_tests_passed.png)
