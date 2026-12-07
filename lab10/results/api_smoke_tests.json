@@ -1,0 +1,50 @@
+[
+    {
+        "test": "Valid input",
+        "expected_status": 200,
+        "actual_status": 200,
+        "passed": true,
+        "prediction": {
+            "predicted_class": 8,
+            "class_name": "Bag",
+            "confidence": 0.9966883063316345,
+            "probabilities": [
+                0.001997124869376421,
+                5.833730028825812e-05,
+                2.7496134862303734e-05,
+                0.0005440659006126225,
+                4.884578174824128e-06,
+                4.669347981689498e-05,
+                0.0002224263153038919,
+                3.021628435817547e-05,
+                0.9966883063316345,
+                0.00038046433473937213
+            ],
+            "latency_ms": 48.00150007940829
+        }
+    },
+    {
+        "test": "Invalid shape",
+        "expected_status": 400,
+        "actual_status": 400,
+        "passed": true
+    },
+    {
+        "test": "Invalid range",
+        "expected_status": 400,
+        "actual_status": 400,
+        "passed": true
+    },
+    {
+        "test": "Missing image",
+        "expected_status": 400,
+        "actual_status": 400,
+        "passed": true
+    },
+    {
+        "test": "Invalid data type",
+        "expected_status": 400,
+        "actual_status": 400,
+        "passed": true
+    }
+]

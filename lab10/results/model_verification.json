@@ -1,0 +1,24 @@
+{
+    "architecture": "TeacherCNN",
+    "precision": "FP32",
+    "parameters": 997434,
+    "same_checkpoint_keys": true,
+    "identical_model_weights": true,
+    "maximum_output_difference": 0.0,
+    "input_shape": [
+        1,
+        1,
+        28,
+        28
+    ],
+    "output_shape": [
+        1,
+        10
+    ],
+    "probabilities_sum": 1.0,
+    "predicted_class": 8,
+    "confidence": 0.9703322649002075,
+    "lab8_accuracy": 0.924,
+    "regression_threshold": 0.904,
+    "cpu_threads": 1
+}
